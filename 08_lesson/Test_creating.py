@@ -1,120 +1,108 @@
+import os
 import requests
+import pytest
 
 base_url = "https://ru.yougile.com/api-v2/projects"
-tokken = "FSCphwfyxczyLuKS65z8KW6fAfAEc7HQvuEq8T+1da9tPk99riVJdzuwk+T+6sMq"
+token = os.getenv("API_TOKEN")
 
 
-def test_creating_positive():
+@pytest.fixture
+def my_headers():
+    return {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {token}"
+    }
+
+
+def test_creating_positive(my_headers):
     body = {
-        "title": "project_life",
+        "title": "valid_project_name",
         "users": {
-            "70d2ca5e-ae96-443b-b71d-da005d6e901d": "admin"
+            "valid_user_id": "admin"
         }
     }
-    my_headers = {
-        "Content-Type": "application/json",
-        "Authorization": f"Bearer {tokken}"
-    }
-
-    response = requests.post(base_url, json=body, headers=my_headers)
+    response = requests.post(base_url,json=body,headers=my_headers)
     assert response.status_code == 201
+    assert "id" in response.json()
 
 
-def test_creating_negative():
+def test_creating_negative(my_headers):
     body = {
         "title": "",
         "users": {
             "70d2ca5e-ae96-443b-b71d-da005d6e901d": "admin"
         }
     }
-    my_headers = {
-        "Content-Type": "application/json",
-        "Authorization": f"Bearer {tokken}"
-    }
-
-    response = requests.post(base_url, json=body, headers=my_headers)
+    response = requests.post(base_url,json=body,headers=my_headers)
     assert response.status_code == 400
 
 
-def test_change_positive():
+def test_change_positive(my_headers):
     body = {
         "title": "project_2",
         "users": {
             "70d2ca5e-ae96-443b-b71d-da005d6e901d": "admin"
         }
     }
-    my_headers = {
-        "Content-Type": "application/json",
-        "Authorization": f"Bearer {tokken}"
-    }
+    response = requests.post(base_url,json=body,headers=my_headers)
+    assert response.status_code == 201
+    assert "id" in response.json()
+
+    new_id = response.json()["id"]
     new_body = {
         "title": "project_3"
     }
-
-    response = requests.post(base_url, json=body, headers=my_headers)
-    new_id = response.json()["id"]
-    print(new_id)
-
-    new_response = requests.put(
-        base_url+"/"+new_id, json=new_body, headers=my_headers)
+    new_response = requests.put(f"{base_url}/{new_id}", json=new_body, headers=my_headers)
     assert new_response.status_code == 200
 
 
-def test_change_negative():
+def test_change_negative(my_headers):
     body = {
         "title": "project_2",
         "users": {
             "70d2ca5e-ae96-443b-b71d-da005d6e901d": "admin"
         }
     }
-    my_headers = {
-        "Content-Type": "application/json",
-        "Authorization": f"Bearer {tokken}"
-    }
+    response = requests.post(base_url,json=body,headers=my_headers)
+    assert response.status_code == 201
+    assert "id" in response.json()
+
+    new_id = response.json()["id"]
     new_body = {
         "title": ""
     }
-
-    response = requests.post(base_url, json=body, headers=my_headers)
-    new_id = response.json()["id"]
-
-    new_response = requests.put(
-        base_url+"/"+new_id, json=new_body, headers=my_headers)
+    new_response = requests.put(f"{base_url}/{new_id}",json=new_body,headers=my_headers)
     assert new_response.status_code == 400
 
 
-def test_receiving_positive():
+def test_receiving_positive(my_headers):
     body = {
         "title": "project_4",
         "users": {
             "70d2ca5e-ae96-443b-b71d-da005d6e901d": "admin"
         }
     }
-    my_headers = {
-        "Content-Type": "application/json",
-        "Authorization": f"Bearer {tokken}"
-    }
-    response = requests.post(base_url, json=body, headers=my_headers)
-    new_id = response.json()["id"]
+    response = requests.post(base_url,json=body,headers=my_headers)
+    assert response.status_code == 201
+    assert "id" in response.json()
 
-    new_response = requests.get(base_url+"/"+new_id, headers=my_headers)
+    new_id = response.json()["id"]
+    new_response = requests.get(f"{base_url}/{new_id}", headers=my_headers)
     assert new_response.status_code == 200
     assert new_response.json()["title"] == "project_4"
 
 
-def test_receiving_negative():
+def test_receiving_negative(my_headers):
     body = {
         "title": "project_4",
         "users": {
             "70d2ca5e-ae96-443b-b71d-da005d6e901d": "admin"
         }
     }
-    my_headers = {
-        "Content-Type": "application/json",
-        "Authorization": f"Bearer {tokken}"
-    }
-    response = requests.post(base_url, json=body, headers=my_headers)
-    new_id = response.json()["id"]
+    response = requests.post(base_url,json=body,headers=my_headers)
+    assert response.status_code == 201
+    assert "id" in response.json()
 
-    new_response = requests.get(base_url+""+new_id, headers=my_headers)
+    new_id = response.json()["id"]
+    new_response = requests.get(f"{base_url}/{new_id}", headers=my_headers)
     assert new_response.status_code == 404
