@@ -30,19 +30,24 @@ class ShopPage:
         Добавляет указанные товары в корзину.
         """
         backpack_button = self.browser.find_element(
-            By.XPATH, "//div[@class='inventory_item' and \
-                .//div[contains(text(), 'Sauce Labs Backpack')]]//button")
+            By.XPATH, "//div[@class='inventory_item' and "
+                      ".//div[contains(text(), 'Sauce Labs Backpack')]]//button"
+        )
         backpack_button.click()
+
         tshirt_button = self.browser.find_element(
-            By.XPATH, "//div[@class='inventory_item' and \
-                .//div[contains(text(), 'Sauce Labs Bolt T-Shirt')]]//button")
+            By.XPATH, "//div[@class='inventory_item' and "
+                      ".//div[contains(text(), 'Sauce Labs Bolt T-Shirt')]]//button"
+        )
         tshirt_button.click()
+
         onesie_button = self.browser.find_element(
-            By.XPATH, "//div[@class='inventory_item' and \
-                .//div[contains(text(), 'Sauce Labs Onesie')]]//button")
+            By.XPATH, "//div[@class='inventory_item' and "
+                      ".//div[contains(text(), 'Sauce Labs Onesie')]]//button"
+        )
         onesie_button.click()
-        cart_link = self.browser.find_element(
-            By.CLASS_NAME, "shopping_cart_link")
+
+        cart_link = self.browser.find_element(By.CLASS_NAME, "shopping_cart_link")
         cart_link.click()
 
     @allure.step("Переход в корзину товаров")

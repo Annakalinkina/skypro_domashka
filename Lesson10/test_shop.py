@@ -37,5 +37,7 @@ def test_shop(browser):
     with allure.step("Получение итоговой суммы покупки"):
         result = shop.get_result()
     with allure.step("Проверка результата"):
-        assert result == 58.29, f"Итоговая сумма \
-            должна быть 58.29, но получена {result}"
+        assert result == 58.29, (
+            f"Итоговая сумма должна быть 58.29, "
+            f"но получена {result}"
+        )
